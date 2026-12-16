@@ -1,0 +1,248 @@
+name: MYRA Auto Build & Release
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+  workflow_dispatch:
+    inputs:
+      release_notes:
+        description: 'Optional custom release notes'
+        required: false
+        default: ''
+      mandatory_update:
+        description: 'Mark this release as a mandatory update'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build, Sign, Verify & Release MYRA APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 with Gradle Cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Grant Execute Permission for Gradle Wrapper
+        run: chmod +x gradlew
+
+      - name: Validate Signing Secrets
+        env:
+          HAS_BASE64: ${{ secrets.KEYSTORE_BASE64 != '' }}
+          HAS_FILE: ${{ secrets.KEYSTORE_FILE != '' }}
+          HAS_STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD != '' }}
+          HAS_ALIAS: ${{ secrets.KEY_ALIAS != '' }}
+          HAS_KEY_PASS: ${{ secrets.KEY_PASSWORD != '' }}
+        run: |
+          missing=""
+          [ "$HAS_BASE64" != "true" ] && missing="$missing KEYSTORE_BASE64"
+          [ "$HAS_FILE" != "true" ] && missing="$missing KEYSTORE_FILE"
+          [ "$HAS_STORE_PASS" != "true" ] && missing="$missing KEYSTORE_PASSWORD"
+          [ "$HAS_ALIAS" != "true" ] && missing="$missing KEY_ALIAS"
+          [ "$HAS_KEY_PASS" != "true" ] && missing="$missing KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required GitHub Actions secret(s):$missing"
+            exit 1
+          fi
+          echo "All 5 required signing secrets are present."
+
+      - name: Decode Release Keystore & Extract Certificate Fingerprint
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_FILE: ${{ secrets.KEYSTORE_FILE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          python3 - <<'PY'
+          import base64, os, re, shutil, subprocess
+
+          runner_temp = os.environ["RUNNER_TEMP"]
+          ks_file_secret = os.environ.get("KEYSTORE_FILE", "").strip()
+          ks_b64_secret = os.environ.get("KEYSTORE_BASE64", "").strip()
+          ks_pass = os.environ.get("KEYSTORE_PASSWORD", "")
+          ks_alias = os.environ.get("KEY_ALIAS", "")
+
+          def try_decode_b64(raw: str):
+              if not raw:
+                  return None
+              s = re.sub(r"^data:[^;]+;base64,", "", raw.strip(), flags=re.I)
+              s = s.replace("-", "+").replace("_", "/")
+              s = re.sub(r"[^A-Za-z0-9+/=]", "", s)
+              if len(s) < 32:
+                  return None
+              pad = (-len(s)) % 4
+              if pad:
+                  s += "=" * pad
+              try:
+                  data = base64.b64decode(s, validate=False)
+                  if data.lstrip()[:4].isalnum() and len(data) > 200 and not data.startswith(b"\xfe\xed\xfe\xed") and not data.startswith(b"\x30\x82"):
+                      try:
+                          inner = base64.b64decode(data, validate=False)
+                          if len(inner) > 200:
+                              data = inner
+                      except Exception:
+                          pass
+                  return data if len(data) > 64 else None
+              except Exception:
+                  return None
+
+          base_name = "myra-release.jks"
+          if ks_file_secret and len(ks_file_secret) < 120 and "\n" not in ks_file_secret:
+              candidate_name = os.path.basename(ks_file_secret)
+              if candidate_name:
+                  base_name = candidate_name
+          ks_path = os.path.join(runner_temp, base_name)
+
+          decoded = try_decode_b64(ks_b64_secret)
+          if decoded is not None:
+              with open(ks_path, "wb") as f:
+                  f.write(decoded)
+          elif ks_file_secret and os.path.isfile(ks_file_secret):
+              shutil.copyfile(ks_file_secret, ks_path)
+          else:
+              decoded_from_file = try_decode_b64(ks_file_secret)
+              if decoded_from_file is not None:
+                  ks_path = os.path.join(runner_temp, "myra-release.jks")
+                  with open(ks_path, "wb") as f:
+                      f.write(decoded_from_file)
+              else:
+                  print("::error::KEYSTORE_BASE64 does not contain a valid encoded keystore.")
+                  raise SystemExit(1)
+
+          proc = subprocess.run(
+              ["keytool", "-list", "-v", "-keystore", ks_path, "-storepass", ks_pass, "-alias", ks_alias],
+              capture_output=True, text=True
+          )
+          if proc.returncode != 0:
+              print("::error::Keystore decoded, but keytool failed to read alias/store.")
+              raise SystemExit(1)
+
+          m = re.search(r"SHA-?256:\s*([0-9A-Fa-f:]+)", proc.stdout)
+          if not m:
+              print("::error::Could not extract SHA-256 certificate fingerprint from keystore.")
+              raise SystemExit(1)
+          cert_sha = m.group(1).replace(":", "").upper()
+          if len(cert_sha) != 64:
+              print("::error::Extracted certificate SHA-256 length is invalid.")
+              raise SystemExit(1)
+
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_f:
+              env_f.write(f"JARVIS_RELEASE_STORE_FILE={ks_path}\n")
+              env_f.write(f"JARVIS_RELEASE_CERT_SHA256={cert_sha}\n")
+          print("Keystore decoded and certificate SHA-256 verified.")
+          PY
+
+      - name: Compute Monotonic Version Metadata
+        id: version
+        run: |
+          V_CODE=$((200 + GITHUB_RUN_NUMBER))
+          V_NAME="2.0.${GITHUB_RUN_NUMBER}"
+          TAG_NAME="v${V_NAME}-b${GITHUB_RUN_NUMBER}"
+          echo "version_code=$V_CODE" >> "$GITHUB_OUTPUT"
+          echo "version_name=$V_NAME" >> "$GITHUB_OUTPUT"
+          echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
+          echo "MYRA_VERSION_CODE=$V_CODE" >> "$GITHUB_ENV"
+          echo "MYRA_VERSION_NAME=$V_NAME" >> "$GITHUB_ENV"
+
+      - name: Run Unit Tests
+        run: ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Build Signed Release APK
+        env:
+          JARVIS_RELEASE_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          JARVIS_RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          JARVIS_RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Locate, Verify Signing & Package Release Assets
+        id: pkg
+        run: |
+          RAW_APK="$(find app/build/outputs/apk/release -name '*.apk' | head -n1)"
+          if [ -z "$RAW_APK" ] || [ ! -f "$RAW_APK" ]; then
+            echo "::error::Signed release APK was not generated."
+            exit 1
+          fi
+          APK_NAME="MYRA-v${{ steps.version.outputs.version_name }}-release.apk"
+          cp "$RAW_APK" "$APK_NAME"
+
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n1)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$APK_NAME"
+          else
+            jarsigner -verify -verbose "$APK_NAME" > /dev/null
+          fi
+
+          APK_SHA256="$(sha256sum "$APK_NAME" | awk '{print toupper($1)}')"
+          APK_SIZE="$(wc -c < "$APK_NAME" | tr -d ' ')"
+          COMMIT_MSG="$(git log -1 --pretty=%s)"
+          CUSTOM_NOTES="${{ github.event.inputs.release_notes }}"
+          MANDATORY="${{ github.event.inputs.mandatory_update }}"
+          [ -z "$MANDATORY" ] && MANDATORY="false"
+
+          python3 - <<PY
+          import json
+          notes = [
+              "Signed release build v${{ steps.version.outputs.version_name }} (versionCode ${{ steps.version.outputs.version_code }})",
+              "Latest change: " + """$COMMIT_MSG""".replace('"', "'"),
+              "Automated GitHub Actions signed release APK"
+          ]
+          custom = """$CUSTOM_NOTES""".strip()
+          if custom:
+              notes.insert(0, custom)
+          manifest = {
+              "versionName": "${{ steps.version.outputs.version_name }}",
+              "versionCode": int("${{ steps.version.outputs.version_code }}"),
+              "releaseTitle": "MYRA v${{ steps.version.outputs.version_name }}",
+              "releaseNotes": notes,
+              "apkUrl": "https://github.com/${{ github.repository }}/releases/download/${{ steps.version.outputs.tag_name }}/$APK_NAME",
+              "sha256": "$APK_SHA256",
+              "apkSizeBytes": int("$APK_SIZE"),
+              "mandatory": ("$MANDATORY".lower() == "true")
+          }
+          with open("myra-update.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+          PY
+
+          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+          echo "apk_sha256=$APK_SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Signed APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MYRA-Signed-Release-APK
+          path: |
+            ${{ steps.pkg.outputs.apk_name }}
+            myra-update.json
+          if-no-files-found: error
+
+      - name: Publish Signed GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag_name }}
+          name: "MYRA v${{ steps.version.outputs.version_name }} (Build #${{ github.run_number }})"
+          generate_release_notes: true
+          make_latest: true
+          body: |
+            Automated signed release build for **MYRA** (`com.raihanx.myra`).
+            - **versionName**: `${{ steps.version.outputs.version_name }}`
+            - **versionCode**: `${{ steps.version.outputs.version_code }}`
+            - **APK SHA-256**: `${{ steps.pkg.outputs.apk_sha256 }}`
+          files: |
+            ${{ steps.pkg.outputs.apk_name }}
+            myra-update.json

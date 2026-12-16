@@ -1,0 +1,52 @@
+name: MYRA Debug APK Build
+
+on:
+  push:
+    branches:
+      - myra-upgrade-apk
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+jobs:
+  build-debug-apk:
+    name: Test & Build MYRA Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 with Gradle Cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Grant Execute Permission for Gradle Wrapper
+        run: chmod +x gradlew
+
+      - name: Run Unit Tests & Build Debug APK
+        run: ./gradlew testDebugUnitTest assembleDebug --no-daemon --stacktrace
+
+      - name: Locate & Verify Debug APK
+        id: pkg
+        run: |
+          RAW_APK="$(find app/build/outputs/apk/debug -name '*.apk' | head -n1)"
+          if [ -z "$RAW_APK" ] || [ ! -f "$RAW_APK" ]; then
+            echo "::error::Debug APK was not generated."
+            exit 1
+          fi
+          APK_NAME="MYRA-v2.0.0-debug.apk"
+          cp "$RAW_APK" "$APK_NAME"
+          ls -lh "$APK_NAME"
+          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MYRA-Debug-APK
+          path: ${{ steps.pkg.outputs.apk_name }}
+          if-no-files-found: error

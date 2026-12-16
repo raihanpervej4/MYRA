@@ -1,0 +1,91 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="210dp"
+    android:height="220dp"
+    android:viewportWidth="210"
+    android:viewportHeight="220">
+    <!-- Dreamy twilight castle silhouette & distant spires -->
+    <path
+        android:fillColor="#3DB82E78"
+        android:pathData="M0,220 L0,168 L14,168 L14,142 L24,126 L34,142 L34,162 L52,162 L52,130 L64,104 L76,130 L76,160 L96,160 L96,144 L106,128 L116,144 L116,220 Z" />
+    <path
+        android:fillColor="#28FFFFFF"
+        android:pathData="M24,132 L24,160 M64,110 L64,158"
+        android:strokeColor="#28FFFFFF"
+        android:strokeWidth="1.2" />
+
+    <!-- Subtle sparkle stars in twilight sky -->
+    <path android:fillColor="#CCFFFFFF" android:pathData="M34,36 L36,41 L41,43 L36,45 L34,50 L32,45 L27,43 L32,41 Z" />
+    <path android:fillColor="#99FFFFFF" android:pathData="M18,78 L19.2,81 L22,82.2 L19.2,83.4 L18,86 L16.8,83.4 L14,82.2 L16.8,81 Z" />
+    <path android:fillColor="#B3FFFFFF" android:pathData="M174,24 L175.5,28 L179,29.5 L175.5,31 L174,35 L172.5,31 L169,29.5 L172.5,28 Z" />
+
+    <!-- Back hair volume & warm golden-blonde glow -->
+    <path
+        android:fillColor="#EAA967"
+        android:pathData="M114,20 C150,14 176,42 178,86 C180,126 164,158 148,182 L120,174 L104,130 Z" />
+
+    <!-- Dark high-collar shirt & shoulder -->
+    <path
+        android:fillColor="#1A1220"
+        android:pathData="M90,220 C96,184 112,164 134,156 C158,154 176,174 188,220 Z" />
+    <path
+        android:fillColor="#2D2036"
+        android:pathData="M108,176 C122,168 140,168 154,180 L146,220 L102,220 Z" />
+
+    <!-- Neck & subtle jaw shadow -->
+    <path
+        android:fillColor="#F5CBB9"
+        android:pathData="M118,136 L118,168 Q132,176 144,164 L144,134 Z" />
+    <path
+        android:fillColor="#DEAB97"
+        android:pathData="M118,136 Q130,150 144,142 L144,150 Q130,158 118,148 Z" />
+
+    <!-- Anime side-profile face contour -->
+    <path
+        android:fillColor="#FFE7DC"
+        android:strokeColor="#5A3342"
+        android:strokeWidth="1.2"
+        android:pathData="M86,62 C86,36 140,36 144,72 C146,104 134,136 110,142 C96,144 88,134 87,122 L80,111 L85,103 L82,91 Z" />
+    <!-- Cheek & temple warm shading -->
+    <path
+        android:fillColor="#F9D0C1"
+        android:pathData="M114,84 C122,94 124,116 112,134 C124,132 134,118 136,96 C136,82 124,78 114,84 Z" />
+    <!-- Side-profile lips & nose line -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#6E3B4A"
+        android:strokeWidth="1.1"
+        android:strokeLineCap="round"
+        android:pathData="M87,118 Q91,119 95,117" />
+
+    <!-- Sharp anime side eye & eyebrow -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M91,87 Q97,85 103,89 Q98,94 92,92 Z" />
+    <path
+        android:fillColor="#4D3347"
+        android:pathData="M92,86.5 A3.2,4.1 0 1,1 92,94.7 A3.2,4.1 0 1,1 92,86.5 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M91.2,88.6 A1.1,1.1 0 1,1 91.2,90.8 A1.1,1.1 0 1,1 91.2,88.6 Z" />
+    <path
+        android:fillColor="#281623"
+        android:pathData="M88,83 L103,81 L101,85.5 L88,86 Z" />
+
+    <!-- Layered blonde hair strands with warm stroke details -->
+    <path
+        android:fillColor="#FCD8A1"
+        android:strokeColor="#8F5C30"
+        android:strokeWidth="1.2"
+        android:pathData="M84,64 C90,26 142,18 166,48 C180,72 180,118 168,154 C158,136 154,114 150,98 C144,126 134,148 122,162 C124,132 126,108 118,86 C106,104 94,114 88,124 C92,98 92,80 84,64 Z" />
+    <path
+        android:fillColor="#FFE9C2"
+        android:strokeColor="#9C6A3B"
+        android:strokeWidth="1.0"
+        android:pathData="M88,52 C98,38 118,42 122,62 C110,68 96,66 88,52 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#A76E3D"
+        android:strokeWidth="1.1"
+        android:strokeLineCap="round"
+        android:pathData="M126,38 C148,46 164,74 162,118 M136,52 C152,66 156,96 146,134 M102,42 C116,46 126,64 126,88" />
+</vector>

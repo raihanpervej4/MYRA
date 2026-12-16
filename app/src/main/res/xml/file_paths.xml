@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path name="myra_workspace" path="myra_workspace/" />
+    <files-path name="myra_exports" path="myra_exports/" />
+    <files-path name="myra_apks" path="myra_apks/" />
+    <files-path name="myra_updates" path="myra_updates/" />
+    <cache-path name="myra_cache" path="." />
+    <external-files-path name="myra_external" path="." />
+</paths>

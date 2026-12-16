@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="?attr/themeBg"
+    android:padding="16dp">
+
+    <!-- Top Liquid Glass Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="12dp">
+
+        <ImageButton
+            android:id="@+id/btnBackContacts"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_myra_icon_circle"
+            android:src="@drawable/ic_back"
+            app:tint="?attr/themeAccent"
+            android:contentDescription="Back" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Personal Contacts"
+                android:textColor="?attr/themeTextPrimary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvContactsCountSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Saved locally in MYRA • Voice Ready"
+                android:textColor="?attr/themeTextMuted"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAddPersonalContact"
+            style="@style/Widget.MaterialComponents.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="+ Add"
+            android:textAllCaps="false"
+            android:textSize="13sp"
+            android:backgroundTint="#E91E78"
+            android:textColor="#FFFFFF" />
+    </LinearLayout>
+
+    <!-- Search Pill -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_myra_pill_card"
+        android:paddingHorizontal="14dp"
+        android:layout_marginBottom="12dp">
+
+        <EditText
+            android:id="@+id/etSearchContacts"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:hint="Search name, nickname (Baba, Papa, Kaku), or number..."
+            android:textColorHint="?attr/themeTextMuted"
+            android:textColor="?attr/themeTextPrimary"
+            android:textSize="13.5sp"
+            android:inputType="text"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/tvClearSearchContacts"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Clear"
+            android:textColor="?attr/themeAccent"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:padding="6dp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Voice Tip Strip -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_myra_pill_card"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        android:text="Try saying: &quot;MYRA, call Baba&quot;, &quot;Papa ko phone karo&quot;, &quot;WhatsApp message Rakib&quot;, or &quot;Find Kaku's number&quot;."
+        android:textColor="?attr/themeTextSecondary"
+        android:textSize="11.5sp"
+        android:layout_marginBottom="10dp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvPersonalContacts"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp" />
+
+    <!-- Empty State -->
+    <LinearLayout
+        android:id="@+id/layoutEmptyContacts"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="54dp"
+            android:layout_height="54dp"
+            android:src="@drawable/ic_personal_contacts"
+            app:tint="?attr/themeAccent" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="No Personal Contacts Yet"
+            android:textColor="?attr/themeTextPrimary"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Save custom names like Baba, Kaku, Mama or Rakib with nicknames/aliases so MYRA can call or WhatsApp them accurately in Bengali, Hindi, or English."
+            android:textColor="?attr/themeTextMuted"
+            android:textSize="13sp"
+            android:layout_marginTop="6dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEmptyAddContact"
+            style="@style/Widget.MaterialComponents.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:text="Add New Contact"
+            android:textAllCaps="false"
+            android:backgroundTint="#E91E78"
+            android:textColor="#FFFFFF"
+            android:layout_marginTop="14dp" />
+    </LinearLayout>
+
+</LinearLayout>

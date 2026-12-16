@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>MYRA Virtual Companion</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+  #stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas#auraCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  svg#myraSvg {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 420px;
+    max-height: 520px;
+    overflow: visible;
+    will-change: transform;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="auraCanvas"></canvas>
+  <svg id="myraSvg" viewBox="0 0 360 440" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="skinGrad" cx="50%" cy="42%" r="60%">
+        <stop offset="0%" stop-color="#FFF2EE" />
+        <stop offset="72%" stop-color="#FFE1D8" />
+        <stop offset="100%" stop-color="#F7C7BA" />
+      </radialGradient>
+      <linearGradient id="hairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#2D1E2E" />
+        <stop offset="48%" stop-color="#19111B" />
+        <stop offset="100%" stop-color="#0E0810" />
+      </linearGradient>
+      <linearGradient id="hairSheen" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="rgba(255,190,220,0)" />
+        <stop offset="50%" stop-color="rgba(255,190,220,0.28)" />
+        <stop offset="100%" stop-color="rgba(255,190,220,0)" />
+      </linearGradient>
+      <linearGradient id="topGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FF9EB8" />
+        <stop offset="55%" stop-color="#F87498" />
+        <stop offset="100%" stop-color="#DE4D78" />
+      </linearGradient>
+      <linearGradient id="topShade" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F56590" stop-opacity="0.2" />
+        <stop offset="100%" stop-color="#C02E5C" stop-opacity="0.55" />
+      </linearGradient>
+      <radialGradient id="irisGrad" cx="50%" cy="38%" r="58%">
+        <stop offset="0%" stop-color="#5B2C42" />
+        <stop offset="55%" stop-color="#2D1322" />
+        <stop offset="100%" stop-color="#180812" />
+      </radialGradient>
+      <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="rgba(255,112,146,0.45)" />
+        <stop offset="100%" stop-color="rgba(255,112,146,0)" />
+      </radialGradient>
+      <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+        <feGaussianBlur stdDeviation="4" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+
+    <!-- Back Hair Layer -->
+    <g id="backHair">
+      <path d="M98,118 C72,180 62,272 56,372 C82,366 106,336 124,295 L236,295 C254,336 278,366 304,372 C298,272 288,180 262,118 C242,58 118,58 98,118 Z" fill="url(#hairGrad)" />
+      <path d="M84,220 C72,275 68,325 74,365 C88,332 100,285 110,242 Z" fill="#130A15" opacity="0.7" />
+      <path d="M276,220 C288,275 292,325 286,365 C272,332 260,285 250,242 Z" fill="#130A15" opacity="0.7" />
+    </g>
+
+    <!-- Upper Body / Torso / Shoulders -->
+    <g id="upperBody">
+      <!-- Waist / Skirt hint -->
+      <path d="M126,348 L234,348 L238,395 L122,395 Z" fill="#1F1926" />
+
+      <!-- Torso / Pink Blouse -->
+      <path d="M122,228 C100,235 88,255 86,282 C85,302 96,312 114,310 L124,352 L236,352 L246,310 C264,312 275,302 274,282 C272,255 260,235 238,228 C215,220 198,219 180,224 C162,219 145,220 122,228 Z" fill="url(#topGrad)" />
+      <!-- Blouse folds & soft shading -->
+      <path d="M128,250 C142,275 152,300 156,350 L204,350 C208,300 218,275 232,250 C205,274 155,274 128,250 Z" fill="url(#topShade)" opacity="0.45" />
+      <!-- Collar neckline -->
+      <path d="M144,225 C154,244 170,252 180,252 C190,252 206,244 216,225 C202,221 190,220 180,223 C170,220 158,221 144,225 Z" fill="url(#skinGrad)" />
+      <path d="M144,225 C154,245 170,253 180,253 C190,253 206,245 216,225" fill="none" stroke="#F05B86" stroke-width="2" opacity="0.7" />
+
+      <!-- White Butterfly Emblem on Blouse -->
+      <g transform="translate(212, 286) scale(0.75)" opacity="0.95">
+        <path d="M0,0 C-7,-9 -16,-6 -13,2 C-10,7 -3,4 0,0 Z" fill="#FFF7FA" />
+        <path d="M0,0 C7,-9 16,-6 13,2 C10,7 3,4 0,0 Z" fill="#FFF7FA" />
+        <path d="M0,1 C-5,3 -10,10 -5,12 C-2,13 0,7 0,1 Z" fill="#FFE6EE" />
+        <path d="M0,1 C5,3 10,10 5,12 C2,13 0,7 0,1 Z" fill="#FFE6EE" />
+      </g>
+
+      <!-- Necklace & Butterfly Pendant -->
+      <g id="necklace">
+        <path d="M154,220 Q180,247 206,220" fill="none" stroke="#F8DCE5" stroke-width="1.3" opacity="0.85" />
+        <g transform="translate(180, 236) scale(0.45)">
+          <path d="M0,0 C-8,-10 -18,-6 -14,2 C-10,8 -3,4 0,0 Z" fill="#FFF" />
+          <path d="M0,0 C8,-10 18,-6 14,2 C10,8 3,4 0,0 Z" fill="#FFF" />
+        </g>
+      </g>
+
+      <!-- Left & Right Arms / Conversational Hand Gestures -->
+      <g id="leftArmGroup" transform="translate(106, 294)">
+        <path d="M-12,-6 C-16,18 -14,44 -8,64 C-2,70 8,68 10,60 C12,42 12,18 10,-4 Z" fill="url(#skinGrad)" />
+        <path d="M-9,62 C-11,72 -7,78 -2,77 C3,77 7,72 8,62 Z" fill="url(#skinGrad)" />
+      </g>
+      <g id="rightArmGroup" transform="translate(254, 294)">
+        <path d="M12,-6 C16,18 14,44 8,64 C2,70 -8,68 -10,60 C-12,42 -12,18 -10,-4 Z" fill="url(#skinGrad)" />
+        <path d="M9,62 C11,72 7,78 2,77 C-3,77 -7,72 -8,62 Z" fill="url(#skinGrad)" />
+      </g>
+    </g>
+
+    <!-- Neck & Head Rig -->
+    <g id="headRig">
+      <!-- Neck -->
+      <path d="M164,185 L164,230 Q180,240 196,230 L196,185 Z" fill="url(#skinGrad)" />
+      <path d="M164,188 Q180,204 196,188 L196,198 Q180,210 164,198 Z" fill="#E8B0A3" opacity="0.55" />
+
+      <!-- Ears + Earrings -->
+      <ellipse cx="131" cy="147" rx="7" ry="12" fill="url(#skinGrad)" />
+      <ellipse cx="229" cy="147" rx="7" ry="12" fill="url(#skinGrad)" />
+      <circle cx="130" cy="162" r="2.2" fill="#FFC5D8" filter="url(#softGlow)" />
+      <circle cx="230" cy="162" r="2.2" fill="#FFC5D8" filter="url(#softGlow)" />
+
+      <!-- Face Contour -->
+      <path d="M132,124 C132,96 228,96 228,124 C228,154 218,179 194,193 C185,198 175,198 166,193 C142,179 132,154 132,124 Z" fill="url(#skinGrad)" />
+
+      <!-- Soft Cheek Blush -->
+      <ellipse cx="149" cy="156" rx="14" ry="8" fill="url(#blushGrad)" />
+      <ellipse cx="211" cy="156" rx="14" ry="8" fill="url(#blushGrad)" />
+
+      <!-- Eyes -->
+      <g id="eyesGroup">
+        <!-- Left Eye -->
+        <g id="leftEye" transform="translate(154, 140)">
+          <ellipse cx="0" cy="0" rx="12.5" ry="10.5" fill="#FFFDFD" />
+          <g id="leftIris">
+            <ellipse cx="0" cy="1" rx="8.2" ry="9.2" fill="url(#irisGrad)" />
+            <ellipse cx="0" cy="1.8" rx="4.2" ry="4.8" fill="#12060E" />
+            <circle cx="-3.2" cy="-2.8" r="2.6" fill="#FFFFFF" opacity="0.95" />
+            <circle cx="3.2" cy="3.5" r="1.4" fill="#FFD9E8" opacity="0.85" />
+          </g>
+          <!-- Eyelid mask for blinking -->
+          <path id="leftUpperLid" d="M-13.5,-11 L13.5,-11 L13.5,0 Q0,-9 -13.5,0 Z" fill="url(#skinGrad)" />
+          <path d="M-13,0 Q0,-10 13,1" fill="none" stroke="#1E1019" stroke-width="3.0" stroke-linecap="round" />
+          <path d="M-10,7.5 Q0,10.5 9.5,7" fill="none" stroke="#9D7278" stroke-width="1.0" opacity="0.5" />
+        </g>
+
+        <!-- Right Eye -->
+        <g id="rightEye" transform="translate(206, 140)">
+          <ellipse cx="0" cy="0" rx="12.5" ry="10.5" fill="#FFFDFD" />
+          <g id="rightIris">
+            <ellipse cx="0" cy="1" rx="8.2" ry="9.2" fill="url(#irisGrad)" />
+            <ellipse cx="0" cy="1.8" rx="4.2" ry="4.8" fill="#12060E" />
+            <circle cx="-3.2" cy="-2.8" r="2.6" fill="#FFFFFF" opacity="0.95" />
+            <circle cx="3.2" cy="3.5" r="1.4" fill="#FFD9E8" opacity="0.85" />
+          </g>
+          <path id="rightUpperLid" d="M-13.5,-11 L13.5,-11 L13.5,0 Q0,-9 -13.5,0 Z" fill="url(#skinGrad)" />
+          <path d="M-13,1 Q0,-10 13,0" fill="none" stroke="#1E1019" stroke-width="3.0" stroke-linecap="round" />
+          <path d="M-9.5,7 Q0,10.5 10,7.5" fill="none" stroke="#9D7278" stroke-width="1.0" opacity="0.5" />
+        </g>
+      </g>
+
+      <!-- Eyebrows -->
+      <path id="leftBrow" d="M140,123 Q153,117 166,122" fill="none" stroke="#2D1B28" stroke-width="2.1" stroke-linecap="round" />
+      <path id="rightBrow" d="M194,122 Q207,117 220,123" fill="none" stroke="#2D1B28" stroke-width="2.1" stroke-linecap="round" />
+
+      <!-- Nose -->
+      <path d="M180,152 Q178,159 181,161" fill="none" stroke="#D89D91" stroke-width="1.5" stroke-linecap="round" />
+
+      <!-- Dynamic Viseme Mouth Group -->
+      <g id="mouthGroup" transform="translate(180, 174)">
+        <path id="mouthOuter" d="M-10,0 Q0,4 10,0 Q0,5 -10,0 Z" fill="#8C2A45" />
+        <path id="mouthTongue" d="M-5,2 Q0,1 5,2 Q0,6 -5,2 Z" fill="#E86E8C" opacity="0" />
+        <path id="mouthTeeth" d="M-7,-1 Q0,-2 7,-1 L6,1 Q0,0 -6,1 Z" fill="#FFFFFF" opacity="0" />
+        <path id="mouthLipLine" d="M-10,0 Q0,4 10,0" fill="none" stroke="#C85B73" stroke-width="1.8" stroke-linecap="round" />
+      </g>
+
+      <!-- Front Hair & Bangs + Hair Clips -->
+      <g id="frontHair">
+        <path d="M124,132 C122,86 144,62 180,62 C216,62 238,86 236,132 C226,112 214,104 202,126 C198,108 190,104 182,129 C174,106 164,106 156,128 C146,108 134,112 124,132 Z" fill="url(#hairGrad)" />
+        <path d="M140,88 Q180,76 220,88" fill="none" stroke="url(#hairSheen)" stroke-width="7" stroke-linecap="round" />
+        <!-- Side framing strands -->
+        <path d="M124,122 C118,162 122,208 134,244 C138,212 135,172 136,142 Z" fill="url(#hairGrad)" />
+        <path d="M236,122 C242,162 238,208 226,244 C222,212 225,172 224,142 Z" fill="url(#hairGrad)" />
+        <!-- Silver Hairpins -->
+        <g transform="translate(133, 108) rotate(-18)">
+          <rect x="-7" y="-2" width="14" height="3.2" rx="1.6" fill="#F4ECF2" />
+          <rect x="-6" y="4" width="12" height="2.8" rx="1.4" fill="#E3D7E1" />
+        </g>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const auraCanvas = document.getElementById("auraCanvas");
+  const ctx = auraCanvas.getContext("2d");
+  const headRig = document.getElementById("headRig");
+  const upperBody = document.getElementById("upperBody");
+  const leftArm = document.getElementById("leftArmGroup");
+  const rightArm = document.getElementById("rightArmGroup");
+  const leftIris = document.getElementById("leftIris");
+  const rightIris = document.getElementById("rightIris");
+  const leftUpperLid = document.getElementById("leftUpperLid");
+  const rightUpperLid = document.getElementById("rightUpperLid");
+  const leftBrow = document.getElementById("leftBrow");
+  const rightBrow = document.getElementById("rightBrow");
+  const mouthOuter = document.getElementById("mouthOuter");
+  const mouthTongue = document.getElementById("mouthTongue");
+  const mouthTeeth = document.getElementById("mouthTeeth");
+  const mouthLipLine = document.getElementById("mouthLipLine");
+
+  let state = "idle";
+  let paused = false;
+  let rafId = null;
+
+  // Audio-driven signals
+  let targetAmp = 0, targetBass = 0, targetMid = 0, targetHigh = 0, targetPitch = 180;
+  let smoothAmp = 0, smoothBass = 0, smoothMid = 0, smoothHigh = 0;
+  let lastAudioTime = 0;
+
+  // Viseme queue driven by streamed speech text + real audio energy
+  const visemeQueue = [];
+  let currentViseme = "REST";
+  let visemeTimer = 0;
+
+  // Expression & animation state
+  let blinkVal = 0;
+  let nextBlinkAt = 2.6;
+  let gazeX = 0, gazeY = 0, targetGazeX = 0, targetGazeY = 0, nextGazeAt = 1.5;
+  let stateBlend = { idle: 1, listening: 0, thinking: 0, speaking: 0 };
+  let mouthOpen = 0, mouthWidth = 10, mouthRound = 0;
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = auraCanvas.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      auraCanvas.width = Math.round(rect.width * dpr);
+      auraCanvas.height = Math.round(rect.height * dpr);
+    }
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  function textToVisemes(text) {
+    const out = [];
+    const clean = (text || "").toLowerCase();
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
+      if ("mbp".includes(ch)) out.push("MBP");
+      else if ("fv".includes(ch)) out.push("FV");
+      else if ("ou".includes(ch)) out.push("OH");
+      else if ("wq".includes(ch)) out.push("OO");
+      else if ("a".includes(ch)) out.push("AA");
+      else if ("ei".includes(ch)) out.push("EH");
+      else if ("szcj".includes(ch)) out.push("SS");
+      else if ("tdnlrk".includes(ch)) out.push("TH");
+      else if (ch === " " || ch === "," || ch === ".") out.push("REST");
+    }
+    return out;
+  }
+
+  function inferVisemeFromAudio(amp, bass, mid, high) {
+    if (amp < 0.04) return "REST";
+    if (high > mid * 1.15 && high > 0.25) return "SS";
+    if (bass > mid * 1.15 && amp > 0.28) return "OH";
+    if (amp > 0.48) return "AA";
+    if (mid > 0.22) return "EH";
+    return "TH";
+  }
+
+  function visemeTargets(viseme, amp) {
+    const gain = Math.min(1, 0.35 + amp * 1.15);
+    switch (viseme) {
+      case "AA": return { open: 10.5 * gain, width: 10.5, round: 0.2, teeth: 0.75, tongue: 0.65 };
+      case "EH": return { open: 6.2 * gain, width: 12.2, round: 0.0, teeth: 0.85, tongue: 0.25 };
+      case "OH": return { open: 8.5 * gain, width: 7.4, round: 0.85, teeth: 0.25, tongue: 0.35 };
+      case "OO": return { open: 5.5 * gain, width: 5.8, round: 1.0, teeth: 0.1, tongue: 0.1 };
+      case "MBP": return { open: 0.4, width: 10.2, round: 0.0, teeth: 0.0, tongue: 0.0 };
+      case "FV": return { open: 2.4 * gain, width: 10.8, round: 0.0, teeth: 0.9, tongue: 0.0 };
+      case "SS": return { open: 3.0 * gain, width: 11.8, round: 0.0, teeth: 0.95, tongue: 0.1 };
+      case "TH": return { open: 4.5 * gain, width: 10.5, round: 0.1, teeth: 0.55, tongue: 0.3 };
+      default: return { open: 0, width: 10.0, round: 0.0, teeth: 0.0, tongue: 0.0 };
+    }
+  }
+
+  function drawAura(t) {
+    const w = auraCanvas.width, h = auraCanvas.height;
+    if (!w || !h) return;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const cy = h * 0.36;
+    const baseR = Math.min(w, h) * 0.30;
+
+    // Smooth ambient pink/red halo behind MYRA
+    const idlePulse = 0.5 + 0.5 * Math.sin(t * 1.7);
+    const listenPulse = 0.5 + 0.5 * Math.sin(t * 4.2);
+    const glowStrength =
+      stateBlend.idle * (0.42 + 0.14 * idlePulse) +
+      stateBlend.listening * (0.62 + 0.28 * listenPulse + smoothAmp * 0.25) +
+      stateBlend.thinking * (0.55 + 0.18 * Math.sin(t * 2.4)) +
+      stateBlend.speaking * (0.55 + Math.min(0.5, smoothAmp * 0.85));
+
+    // Soft flowing pink ambient ribbons behind avatar
+    ctx.save();
+    for (let r = 0; r < 2; r++) {
+      const yBase = cy + (r === 0 ? -baseR * 0.12 : baseR * 0.16);
+      const ribbonGrad = ctx.createLinearGradient(0, yBase, w, yBase);
+      ribbonGrad.addColorStop(0, "rgba(255, 72, 132, 0)");
+      ribbonGrad.addColorStop(0.3, `rgba(255, 72, 132, ${0.14 * glowStrength})`);
+      ribbonGrad.addColorStop(0.7, `rgba(233, 30, 120, ${0.18 * glowStrength})`);
+      ribbonGrad.addColorStop(1, "rgba(255, 72, 132, 0)");
+      ctx.strokeStyle = ribbonGrad;
+      ctx.lineWidth = Math.max(10, baseR * 0.22);
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 18) {
+        const wave = Math.sin((x / w) * Math.PI * 2.4 + t * (1.2 + r * 0.4) + r) * baseR * 0.14;
+        if (x === 0) ctx.moveTo(x, yBase + wave);
+        else ctx.lineTo(x, yBase + wave);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const outerRadius = baseR * (1.30 + glowStrength * 0.24);
+    const grad = ctx.createRadialGradient(cx, cy, baseR * 0.18, cx, cy, outerRadius);
+    grad.addColorStop(0, `rgba(255, 62, 128, ${0.46 * glowStrength})`);
+    grad.addColorStop(0.55, `rgba(232, 24, 92, ${0.30 * glowStrength})`);
+    grad.addColorStop(1, "rgba(255, 45, 110, 0)");
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Floating luminous pearl-pink particles around the halo
+    for (let p = 0; p < 5; p++) {
+      const ang = t * (0.28 + p * 0.05) + p * 1.25;
+      const dist = baseR * (1.06 + (p % 2) * 0.16);
+      const px = cx + Math.cos(ang) * dist;
+      const py = cy + Math.sin(ang * 0.9) * dist * 0.72;
+      const pr = Math.max(2.2, w * 0.008) * (0.75 + 0.25 * Math.sin(t * 2 + p));
+      const pGrad = ctx.createRadialGradient(px - pr * 0.3, py - pr * 0.3, pr * 0.1, px, py, pr);
+      pGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+      pGrad.addColorStop(0.6, "rgba(255, 115, 175, 0.75)");
+      pGrad.addColorStop(1, "rgba(233, 30, 120, 0)");
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.arc(px, py, pr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Inner luminous ring
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, baseR * (0.94 + smoothAmp * 0.08), 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(255, 225, 238, ${0.55 + glowStrength * 0.35})`;
+    ctx.lineWidth = Math.max(2, w * 0.006);
+    ctx.shadowColor = "#FF2E7E";
+    ctx.shadowBlur = 18 + glowStrength * 22;
+    ctx.stroke();
+    ctx.restore();
+
+    // Thinking: slow rotating energy ring
+    if (stateBlend.thinking > 0.05) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.9);
+      ctx.strokeStyle = `rgba(255, 165, 210, ${0.72 * stateBlend.thinking})`;
+      ctx.lineWidth = Math.max(2, w * 0.007);
+      ctx.setLineDash([baseR * 0.32, baseR * 0.18, baseR * 0.14, baseR * 0.22]);
+      ctx.beginPath();
+      ctx.arc(0, 0, baseR * 1.07, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Listening: soft circular waveform
+    if (stateBlend.listening > 0.05) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.beginPath();
+      const bars = 48;
+      for (let i = 0; i <= bars; i++) {
+        const ang = (i / bars) * Math.PI * 2;
+        const wave = Math.sin(ang * 6 + t * 6.5) * (0.03 + smoothAmp * 0.12);
+        const rr = baseR * (1.03 + wave);
+        const px = Math.cos(ang) * rr;
+        const py = Math.sin(ang) * rr;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = `rgba(255, 120, 175, ${0.65 * stateBlend.listening})`;
+      ctx.lineWidth = Math.max(1.5, w * 0.005);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  let lastFrameTs = performance.now();
+  function animate(now) {
+    if (paused || document.hidden) {
+      rafId = null;
+      return;
+    }
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTs) / 1000));
+    lastFrameTs = now;
+    const t = now / 1000;
+
+    // Decay stale audio if stream stopped
+    if (now - lastAudioTime > 220) {
+      targetAmp *= 0.82;
+      targetBass *= 0.82;
+      targetMid *= 0.82;
+      targetHigh *= 0.82;
+    }
+
+    // Smooth audio signals
+    const attack = targetAmp > smoothAmp ? 0.45 : 0.22;
+    smoothAmp += (targetAmp - smoothAmp) * attack;
+    smoothBass += (targetBass - smoothBass) * 0.35;
+    smoothMid += (targetMid - smoothMid) * 0.35;
+    smoothHigh += (targetHigh - smoothHigh) * 0.35;
+
+    // Smooth state blending
+    for (const key of Object.keys(stateBlend)) {
+      const tgt = key === state ? 1 : 0;
+      stateBlend[key] += (tgt - stateBlend[key]) * Math.min(1, dt * 6.5);
+    }
+
+    // 1. Natural blinking
+    if (t >= nextBlinkAt) {
+      blinkVal = 1.0;
+      nextBlinkAt = t + (Math.random() < 0.16 ? 0.26 : 2.8 + Math.random() * 2.8);
+    }
+    blinkVal = Math.max(0, blinkVal - dt * 9.5);
+    const blinkCurve = Math.sin(blinkVal * Math.PI);
+    const lidY = -9 + blinkCurve * 18.5;
+    const lidPath = `M-13.5,-11 L13.5,-11 L13.5,${(blinkCurve * 8.5).toFixed(2)} Q0,${lidY.toFixed(2)} -13.5,${(blinkCurve * 8.5).toFixed(2)} Z`;
+    leftUpperLid.setAttribute("d", lidPath);
+    rightUpperLid.setAttribute("d", lidPath);
+
+    // 2. Eye gaze & eyebrow expressions
+    if (t >= nextGazeAt) {
+      if (state === "thinking") {
+        targetGazeX = 2.4;
+        targetGazeY = -1.8;
+      } else if (state === "listening") {
+        targetGazeX = 0;
+        targetGazeY = -0.3;
+      } else {
+        targetGazeX = (Math.random() - 0.5) * 2.2;
+        targetGazeY = (Math.random() - 0.5) * 1.4;
+      }
+      nextGazeAt = t + 1.6 + Math.random() * 2.2;
+    }
+    gazeX += (targetGazeX - gazeX) * Math.min(1, dt * 5);
+    gazeY += (targetGazeY - gazeY) * Math.min(1, dt * 5);
+    leftIris.setAttribute("transform", `translate(${gazeX.toFixed(2)}, ${gazeY.toFixed(2)})`);
+    rightIris.setAttribute("transform", `translate(${gazeX.toFixed(2)}, ${gazeY.toFixed(2)})`);
+
+    const browLift =
+      stateBlend.listening * 1.4 +
+      stateBlend.thinking * 2.2 +
+      stateBlend.speaking * (smoothAmp * 2.6 + Math.sin(t * 3.1) * 0.5);
+    leftBrow.setAttribute("d", `M140,${(123 - browLift).toFixed(2)} Q153,${(116.5 - browLift * 1.2).toFixed(2)} 166,${(122 - browLift * 0.6).toFixed(2)}`);
+    rightBrow.setAttribute("d", `M194,${(122 - browLift * 0.6).toFixed(2)} Q207,${(116.5 - browLift * 1.2).toFixed(2)} 220,${(123 - browLift).toFixed(2)}`);
+
+    // 3. Real-time Audio + Viseme Lip Sync
+    visemeTimer += dt;
+    if (state === "speaking" && smoothAmp > 0.035) {
+      if (visemeTimer > 0.068) {
+        visemeTimer = 0;
+        if (visemeQueue.length > 0) {
+          currentViseme = visemeQueue.shift();
+        } else {
+          currentViseme = inferVisemeFromAudio(smoothAmp, smoothBass, smoothMid, smoothHigh);
+        }
+      }
+    } else {
+      currentViseme = "REST";
+      if (state !== "speaking") visemeQueue.length = 0;
+    }
+
+    const vt = visemeTargets(currentViseme, state === "speaking" ? smoothAmp : 0);
+    mouthOpen += (vt.open - mouthOpen) * Math.min(1, dt * 24);
+    mouthWidth += (vt.width - mouthWidth) * Math.min(1, dt * 20);
+    mouthRound += (vt.round - mouthRound) * Math.min(1, dt * 18);
+
+    const smileCurve = state === "listening" ? 2.6 : state === "thinking" ? 0.8 : 2.2;
+    if (mouthOpen < 0.7) {
+      mouthOuter.setAttribute("d", `M-${mouthWidth.toFixed(2)},0 Q0,${smileCurve.toFixed(2)} ${mouthWidth.toFixed(2)},0 Q0,${(smileCurve + 0.5).toFixed(2)} -${mouthWidth.toFixed(2)},0 Z`);
+      mouthLipLine.setAttribute("d", `M-${mouthWidth.toFixed(2)},0 Q0,${smileCurve.toFixed(2)} ${mouthWidth.toFixed(2)},0`);
+      mouthTeeth.setAttribute("opacity", "0");
+      mouthTongue.setAttribute("opacity", "0");
+    } else {
+      const w = mouthWidth;
+      const hOpen = mouthOpen;
+      const topY = -1.2 - mouthRound * 0.8;
+      const botY = hOpen + 1.5;
+      mouthOuter.setAttribute(
+        "d",
+        `M-${w.toFixed(2)},0 Q0,${topY.toFixed(2)} ${w.toFixed(2)},0 Q${(w * 0.7).toFixed(2)},${botY.toFixed(2)} 0,${botY.toFixed(2)} Q-${(w * 0.7).toFixed(2)},${botY.toFixed(2)} -${w.toFixed(2)},0 Z`
+      );
+      mouthLipLine.setAttribute("d", `M-${w.toFixed(2)},0 Q0,${topY.toFixed(2)} ${w.toFixed(2)},0`);
+      mouthTeeth.setAttribute("d", `M-${(w * 0.72).toFixed(2)},0.2 Q0,${(topY + 0.5).toFixed(2)} ${(w * 0.72).toFixed(2)},0.2 L${(w * 0.62).toFixed(2)},2.1 Q0,1.6 -${(w * 0.62).toFixed(2)},2.1 Z`);
+      mouthTeeth.setAttribute("opacity", vt.teeth.toFixed(2));
+      mouthTongue.setAttribute("d", `M-${(w * 0.45).toFixed(2)},${(botY - 2.2).toFixed(2)} Q0,${(botY - 4.2).toFixed(2)} ${(w * 0.45).toFixed(2)},${(botY - 2.2).toFixed(2)} Q0,${botY.toFixed(2)} -${(w * 0.45).toFixed(2)},${(botY - 2.2).toFixed(2)} Z`);
+      mouthTongue.setAttribute("opacity", vt.tongue.toFixed(2));
+    }
+
+    // 4. Breathing, Head & Body Motion, and Hand Gestures
+    const breath = Math.sin(t * 1.55);
+    const bodyY = breath * 2.2;
+    const bodyScaleY = 1 + breath * 0.008;
+    upperBody.setAttribute("transform", `translate(0, ${bodyY.toFixed(2)}) scale(1, ${bodyScaleY.toFixed(4)})`);
+
+    const headTilt =
+      stateBlend.listening * (2.5 + Math.sin(t * 1.2) * 1.1) +
+      stateBlend.thinking * (-4.0 + Math.sin(t * 0.9) * 1.5) +
+      stateBlend.speaking * (Math.sin(t * 2.8) * (1.8 + smoothAmp * 3.2)) +
+      stateBlend.idle * (Math.sin(t * 0.85) * 1.1);
+    const headY = bodyY * 1.15 - stateBlend.speaking * smoothAmp * 2.2;
+    headRig.setAttribute("transform", `translate(0, ${headY.toFixed(2)}) rotate(${headTilt.toFixed(2)}, 180, 210)`);
+
+    // Conversational hand gestures during speaking
+    const gestureL = stateBlend.speaking * (Math.sin(t * 3.4) * (6 + smoothAmp * 16)) + stateBlend.listening * -3;
+    const gestureR = stateBlend.speaking * (Math.cos(t * 3.0) * (6 + smoothAmp * 18)) + stateBlend.thinking * -12;
+    leftArm.setAttribute("transform", `translate(106, 294) rotate(${gestureL.toFixed(2)}, 0, 0)`);
+    rightArm.setAttribute("transform", `translate(254, 294) rotate(${gestureR.toFixed(2)}, 0, 0)`);
+
+    drawAura(t);
+    rafId = requestAnimationFrame(animate);
+  }
+
+  function ensureRunning() {
+    if (!paused && !document.hidden && !rafId) {
+      lastFrameTs = performance.now();
+      rafId = requestAnimationFrame(animate);
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    } else {
+      ensureRunning();
+    }
+  });
+
+  window.JarvisOrb = {
+    setState(newState) {
+      const s = String(newState || "idle").toLowerCase();
+      if (s === "idle" || s === "listening" || s === "thinking" || s === "speaking") {
+        state = s;
+      }
+    },
+    setTheme(_theme) {},
+    setBackground(_hex) {},
+    setExternalAudio(amp, bass, high, mid, pitchHz) {
+      targetAmp = Math.max(0, Math.min(1, Number(amp) || 0));
+      targetBass = Math.max(0, Math.min(1, Number(bass) || 0));
+      targetHigh = Math.max(0, Math.min(1, Number(high) || 0));
+      targetMid = Math.max(0, Math.min(1, Number(mid != null ? mid : (targetAmp * 0.8)) || 0));
+      targetPitch = Number(pitchHz) || 180;
+      lastAudioTime = performance.now();
+    }
+  };
+
+  window.MyraAvatar = {
+    pushSpeechText(text) {
+      const vs = textToVisemes(text);
+      for (let i = 0; i < vs.length && visemeQueue.length < 48; i++) {
+        visemeQueue.push(vs[i]);
+      }
+    },
+    setPaused(isPaused) {
+      paused = !!isPaused;
+      if (paused && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      } else {
+        ensureRunning();
+      }
+    }
+  };
+
+  ensureRunning();
+})();
+</script>
+</body>
+</html>
