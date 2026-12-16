@@ -112,6 +112,7 @@ object ProjectInspector {
         val projName = Regex("""rootProject\.name\s*=\s*["']([^"']+)["']""").find(settingsText)?.groupValues?.get(1)
             ?: projectDir.name
         val appId = Regex("""applicationId\s*=?\s*["']([^"']+)["']""").find(appBuildText)?.groupValues?.get(1)
+            ?: Regex("""namespace\s*=?\s*["']([^"']+)["']""").find(appBuildText)?.groupValues?.get(1)
             ?: Regex("""package\s*=\s*["']([^"']+)["']""").find(manifestText)?.groupValues?.get(1)
             ?: ""
         val gradleVer = Regex("""gradle-([0-9.]+)-(?:bin|all)\.zip""").find(wrapperText)?.groupValues?.get(1).orEmpty()

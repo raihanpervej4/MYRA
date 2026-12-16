@@ -1,5 +1,8 @@
 package com.raihanx.myra.intelligence.shopping
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import com.raihanx.myra.data.preferences.AppPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -187,16 +190,17 @@ If live pricing or a product on one platform was not returned by search, omit in
         ): ShoppingResearchResult {
             val clean = stripJsonFences(rawText)
             return try {
-                val obj = JSONObject(clean)
-                val spoken = obj.optString("spokenSummary").trim()
-                val comparison = obj.optString("comparisonSummary").trim()
-                val arr = obj.optJSONArray("products") ?: JSONArray()
+                val obj: JsonObject = JsonParser.parseString(clean).asJsonObject
+                val spoken = obj.get("spokenSummary")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                val comparison = obj.get("comparisonSummary")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                val arr: JsonArray = obj.getAsJsonArray("products") ?: JsonArray()
                 val list = mutableListOf<ShoppingProduct>()
-                for (i in 0 until arr.length()) {
-                    val p = arr.optJSONObject(i) ?: continue
-                    val title = p.optString("title").trim()
-                    val platform = p.optString("platform").trim()
-                    val rawUrl = p.optString("productUrl").trim()
+                for (elem in arr) {
+                    if (!elem.isJsonObject) continue
+                    val p = elem.asJsonObject
+                    val title = p.get("title")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                    val platform = p.get("platform")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                    val rawUrl = p.get("productUrl")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
                     if (title.isBlank() || platform.isBlank()) continue
 
                     // Accept URL only if it points to Myntra/Flipkart/Meesho (preferring exact grounded URLs)
@@ -207,21 +211,21 @@ If live pricing or a product on one platform was not returned by search, omit in
                         else -> buildVerifiedSearchFallbackUrl(platform, title)
                     }
 
-                    val rawImg = p.optString("imageUrl").trim()
+                    val rawImg = p.get("imageUrl")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
                     val safeImg = if (rawImg.startsWith("https://")) rawImg else ""
 
                     list.add(
                         ShoppingProduct(
                             title = title,
                             platform = platform,
-                            price = p.optString("price", "Check listing").ifBlank { "Check listing" },
-                            rating = p.optString("rating", "Not listed").ifBlank { "Not listed" },
-                            reviewSummary = p.optString("reviewSummary", "").trim(),
-                            sellerReputation = p.optString("sellerReputation", "").trim(),
-                            specsSummary = p.optString("specsSummary", "").trim(),
+                            price = p.get("price")?.takeIf { !it.isJsonNull }?.asString?.trim()?.ifBlank { "Check listing" } ?: "Check listing",
+                            rating = p.get("rating")?.takeIf { !it.isJsonNull }?.asString?.trim()?.ifBlank { "Not listed" } ?: "Not listed",
+                            reviewSummary = p.get("reviewSummary")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty(),
+                            sellerReputation = p.get("sellerReputation")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty(),
+                            specsSummary = p.get("specsSummary")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty(),
                             imageUrl = safeImg,
                             productUrl = verifiedUrl,
-                            verdictBadge = p.optString("verdictBadge", "").trim()
+                            verdictBadge = p.get("verdictBadge")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
                         )
                     )
                 }

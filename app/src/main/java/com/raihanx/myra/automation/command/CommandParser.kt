@@ -41,7 +41,7 @@ object CommandParser {
 
     fun parse(input: String, isAwaitingConfirmation: Boolean = false, isAwaitingDisambiguation: Boolean = false): ParsedCommandResult {
         val clean = input
-            .replace(Regex("(?i)^(hey myra|hi myra|hello myra|ok myra|myra|hey jarvis|hi jarvis|hello jarvis|ok jarvis|jarvis|service)[,\\s]*"), "")
+            .replace(Regex("(?i)^(hey myra|hi myra|hello myra|ok myra|myra|hey maya|hi maya|hello maya|ok maya|maya|hey jarvis|hi jarvis|hello jarvis|ok jarvis|jarvis|service)[,\\s]*"), "")
             .replace(Regex("[.,!?:;\"'\\s]+$"), "")
             .trim()
             .lowercase(Locale.ROOT)
@@ -234,25 +234,7 @@ object CommandParser {
             return ParsedCommandResult(JarvisCommand.PreviousMedia, 0.98f, "MEDIA_PREVIOUS")
         }
 
-        // 6b. MYRA Developer Studio Voice Commands
-        if (clean.matches(Regex(".*\\b(open|show|launch)\\s+(?:myra\\s+)?(?:developer|dev)\\s+studio\\b.*"))) {
-            return ParsedCommandResult(JarvisCommand.DevOpenStudio, 0.97f, "DEV_OPEN_STUDIO")
-        }
-        if (clean.matches(Regex(".*\\b(fix|repair|debug)\\s+(?:the\\s+)?(?:build|compile|gradle)\\s*(?:error|errors|issue)?\\b.*"))) {
-            return ParsedCommandResult(JarvisCommand.DevFixBuildError, 0.96f, "DEV_FIX_ERROR")
-        }
-        if (clean.matches(Regex(".*\\b(build|compile|generate|make)\\s+(?:the\\s+)?apk\\b.*"))) {
-            return ParsedCommandResult(JarvisCommand.DevBuildApk, 0.97f, "DEV_BUILD_APK")
-        }
-        if (clean.matches(Regex(".*\\b(show|open|install|list)\\s+(?:me\\s+)?(?:the\\s+)?(?:generated\\s+)?apk(?:s)?\\b.*"))) {
-            return ParsedCommandResult(JarvisCommand.DevShowApk, 0.96f, "DEV_SHOW_APK")
-        }
-        if (clean.matches(Regex(".*\\b(open|continue|resume)\\s+(?:my\\s+|the\\s+)?(?:previous|last|yesterday'?s|existing)\\s+(?:project|app|application|website)\\b.*")) ||
-            clean.matches(Regex(".*\\bcontinue\\s+(?:the\\s+)?(?:application|app|project|website)\\s+we\\s+created\\b.*"))) {
-            return ParsedCommandResult(JarvisCommand.DevOpenProject(clean), 0.96f, "DEV_OPEN_PROJECT")
-        }
-
-        // 6c. MAYA Autonomous Termux Developer Engine Voice Commands
+        // 6b. MAYA Autonomous Termux Developer Engine Voice Commands (must precede generic APK build rules)
         if (clean.matches(Regex(".*\\btermux\\b.*\\b(connect|setup|link|jodo|karo|open)\\b.*")) ||
             clean.matches(Regex(".*\\b(connect|setup|test)\\s+(?:to\\s+)?termux\\b.*"))
         ) {
@@ -283,6 +265,24 @@ object CommandParser {
         if (clean.matches(Regex(".*\\b(cancel|stop|abort)\\s+(?:the\\s+)?(?:apk\\s+)?build\\b.*"))) {
             return ParsedCommandResult(JarvisCommand.TermuxCancelBuild, 0.97f, "TERMUX_CANCEL_BUILD")
         }
+
+        // 6c. MYRA Developer Studio Voice Commands
+        if (clean.matches(Regex(".*\\b(open|show|launch)\\s+(?:myra\\s+)?(?:developer|dev)\\s+studio\\b.*"))) {
+            return ParsedCommandResult(JarvisCommand.DevOpenStudio, 0.97f, "DEV_OPEN_STUDIO")
+        }
+        if (clean.matches(Regex(".*\\b(fix|repair|debug)\\s+(?:the\\s+)?(?:build|compile|gradle)\\s*(?:error|errors|issue)?\\b.*"))) {
+            return ParsedCommandResult(JarvisCommand.DevFixBuildError, 0.96f, "DEV_FIX_ERROR")
+        }
+        if (clean.matches(Regex(".*\\b(build|compile|generate|make)\\s+(?:the\\s+)?apk\\b.*"))) {
+            return ParsedCommandResult(JarvisCommand.DevBuildApk, 0.97f, "DEV_BUILD_APK")
+        }
+        if (clean.matches(Regex(".*\\b(show|open|install|list)\\s+(?:me\\s+)?(?:the\\s+)?(?:generated\\s+)?apk(?:s)?\\b.*"))) {
+            return ParsedCommandResult(JarvisCommand.DevShowApk, 0.96f, "DEV_SHOW_APK")
+        }
+        if (clean.matches(Regex(".*\\b(open|continue|resume)\\s+(?:my\\s+|the\\s+)?(?:previous|last|yesterday'?s|existing)\\s+(?:project|app|application|website)\\b.*")) ||
+            clean.matches(Regex(".*\\bcontinue\\s+(?:the\\s+)?(?:application|app|project|website)\\s+we\\s+created\\b.*"))) {
+            return ParsedCommandResult(JarvisCommand.DevOpenProject(clean), 0.96f, "DEV_OPEN_PROJECT")
+        }
         // 6d. MYRA Website Forge Voice Commands (English, Hindi, Hinglish, Bengali)
         if (clean.matches(Regex(".*\\b(open|launch|show|kholo)\\s+(?:myra\\s+)?website\\s+forge\\b.*")) ||
             clean == "website forge" || clean == "myra website forge"
@@ -301,6 +301,9 @@ object CommandParser {
             return ParsedCommandResult(JarvisCommand.ExportWebsite, 0.97f, "WEB_FORGE_EXPORT")
         }
 
+        if (clean.matches(Regex(".*\\b(make\\s+the\\s+interface\\s+premium|add\\s+a\\s+login\\s+system|add\\s+a\\s+login\\s+page|add\\s+a\\s+product\\s+section|add\\s+(?:a\\s+new\\s+)?about\\s+section|remove\\s+the\\s+pricing\\s+section|add\\s+3d\\s+animation|change\\s+the\\s+background\\s+color|change\\s+the\\s+website\\s+theme|change\\s+the\\s+header|add\\s+a\\s+contact\\s+form|make\\s+(?:the\\s+)?(?:design|website)\\s+(?:more\\s+professional|mobile\\s+responsive)|improve\\s+the\\s+mobile\\s+layout|add\\s+.*\\s+to\\s+(?:the\\s+)?(?:app|project|website)|edit\\s+(?:the\\s+)?(?:project|website|app))\\b.*"))) {
+            return ParsedCommandResult(JarvisCommand.DevEditProject(input.trim()), 0.95f, "DEV_EDIT_PROJECT")
+        }
         if (clean.matches(Regex(".*\\b(create|build|make|develop|generate)\\s+(?:a\\s+|an\\s+|new\\s+)?.*\\b(android\\s+app|android\\s+application|mobile\\s+app|apk|application)\\b.*"))) {
             return ParsedCommandResult(JarvisCommand.DevCreateAndroidApp(input.trim()), 0.96f, "DEV_CREATE_ANDROID")
         }
@@ -308,9 +311,6 @@ object CommandParser {
             clean.matches(Regex(".*\\b(website|web\\s+app|webpage|landing\\s+page)\\s+(?:banao|banau|create|build|make|toiri\\s+koro|bana)\\b.*"))
         ) {
             return ParsedCommandResult(JarvisCommand.DevCreateWebsite(input.trim()), 0.97f, "DEV_CREATE_WEBSITE")
-        }
-        if (clean.matches(Regex(".*\\b(make\\s+the\\s+interface\\s+premium|add\\s+a\\s+login\\s+system|add\\s+a\\s+login\\s+page|add\\s+a\\s+product\\s+section|add\\s+(?:a\\s+new\\s+)?about\\s+section|remove\\s+the\\s+pricing\\s+section|add\\s+3d\\s+animation|change\\s+the\\s+background\\s+color|change\\s+the\\s+website\\s+theme|change\\s+the\\s+header|add\\s+a\\s+contact\\s+form|make\\s+(?:the\\s+)?(?:design|website)\\s+(?:more\\s+professional|mobile\\s+responsive)|improve\\s+the\\s+mobile\\s+layout|add\\s+.*\\s+to\\s+(?:the\\s+)?(?:app|project|website)|edit\\s+(?:the\\s+)?(?:project|website|app))\\b.*"))) {
-            return ParsedCommandResult(JarvisCommand.DevEditProject(input.trim()), 0.95f, "DEV_EDIT_PROJECT")
         }
 
         // 6e. Built-in Creator Recognition & YouTube Tutorial Recommendation
