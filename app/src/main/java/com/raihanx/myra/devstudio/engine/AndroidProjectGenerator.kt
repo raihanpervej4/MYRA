@@ -349,7 +349,7 @@ class AndroidProjectGenerator(
                     val tvStatus = findViewById<TextView>(R.id.tvStatus)
                     findViewById<Button>(R.id.btnAction).setOnClickListener {
                         taps++
-                        tvStatus.text = "$appTitle active • Interaction #$taps"
+                        tvStatus.text = "$appTitle active • Interaction #${'$'}taps"
                     }
                 }
             }

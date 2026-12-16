@@ -67,6 +67,13 @@ class DevProjectRepository(
         writeManifest(updated)
     }
 
+    suspend fun deleteProject(project: DevProjectEntity) {
+        dao.deleteProject(project)
+        if (preferences.activeDevProjectId == project.id) {
+            preferences.activeDevProjectId = ""
+        }
+    }
+
     suspend fun setActiveProject(projectId: String) {
         preferences.activeDevProjectId = projectId
     }

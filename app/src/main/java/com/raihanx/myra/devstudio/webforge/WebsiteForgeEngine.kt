@@ -280,7 +280,7 @@ class WebsiteForgeEngine(
         copyEntity
     }
 
-    suspend fun deleteProject(project: DevProjectEntity) = withContext(Dispatchers.IO) {
+    suspend fun deleteProject(project: DevProjectEntity): Unit = withContext(Dispatchers.IO) {
         val dir = File(project.rootPath)
         if (dir.exists()) {
             dir.deleteRecursively()

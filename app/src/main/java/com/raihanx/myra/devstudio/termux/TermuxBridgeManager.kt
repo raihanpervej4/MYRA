@@ -176,14 +176,14 @@ class TermuxBridgeManager(private val context: Context) {
             cat <<'EOF' > ~/.myra_worker/myra_worker.sh
             #!/data/data/com.termux/files/usr/bin/sh
             set -e
-            TOKEN_FILE="$HOME/.myra_worker/auth.token"
-            EXPECTED="$(cat "$TOKEN_FILE" 2>/dev/null || true)"
-            if [ "$1" != "$EXPECTED" ] || [ -z "$EXPECTED" ]; then
+            TOKEN_FILE="${'$'}HOME/.myra_worker/auth.token"
+            EXPECTED="${'$'}(cat "${'$'}TOKEN_FILE" 2>/dev/null || true)"
+            if [ "${'$'}1" != "${'$'}EXPECTED" ] || [ -z "${'$'}EXPECTED" ]; then
               echo "MYRA_AUTH_ERROR"
               exit 401
             fi
             shift
-            exec "$@"
+            exec "${'$'}@"
             EOF
             chmod +x ~/.myra_worker/myra_worker.sh && \
             termux-reload-settings 2>/dev/null || true && \
