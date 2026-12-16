@@ -10,7 +10,10 @@ bin/
 gen/
 out/
 build/
-.gradle/
+!/app/src/main/java/**/build/
+/build/
+/app/build/
+/.gradle/
 .gradle-user/
 .kotlin/
 buildOutputCleanup/
