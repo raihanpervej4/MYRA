@@ -960,16 +960,32 @@ class JarvisAccessibilityService : AccessibilityService() {
             val rect = Rect()
             rootNode.getBoundsInScreen(rect)
             if (rect.width() > 0 && rect.height() > 0) {
-                performScrollGesture(
+                return performScrollGesture(
                     rect.centerX().toFloat(),
                     rect.height() * 0.78f,
                     rect.centerX().toFloat(),
                     rect.height() * 0.22f
                 )
-                return true
             }
         }
         return false
+    }
+
+    private fun performScrollGesture(startX: Float, startY: Float, endX: Float, endY: Float): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return false
+        return try {
+            val path = Path().apply {
+                moveTo(startX, startY)
+                lineTo(endX, endY)
+            }
+            val gesture = GestureDescription.Builder()
+                .addStroke(GestureDescription.StrokeDescription(path, 0, 380L))
+                .build()
+            dispatchGesture(gesture, null, null)
+        } catch (e: Exception) {
+            Log.e(TAG, "performScrollGesture failed: ${e.message}")
+            false
+        }
     }
 
     /**

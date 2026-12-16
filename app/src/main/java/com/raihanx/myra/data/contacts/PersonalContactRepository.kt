@@ -219,17 +219,18 @@ class PersonalContactRepository(
         }
 
         private fun transliterateWord(word: String): String {
+            val nfcWord = java.text.Normalizer.normalize(word, java.text.Normalizer.Form.NFC)
             var hasIndic = false
-            for (ch in word) {
+            for (ch in nfcWord) {
                 if (ch in '\u0900'..'\u097F' || ch in '\u0980'..'\u09FF') {
                     hasIndic = true
                     break
                 }
             }
-            if (!hasIndic) return word
+            if (!hasIndic) return nfcWord
 
             val sb = StringBuilder()
-            val chars = word.toCharArray()
+            val chars = nfcWord.toCharArray()
             var i = 0
             while (i < chars.size) {
                 val c = chars[i]
@@ -288,14 +289,14 @@ class PersonalContactRepository(
             'ড' to "d", 'ঢ' to "dh", 'ণ' to "n", 'ত' to "t", 'থ' to "th", 'দ' to "d",
             'ধ' to "dh", 'ন' to "n", 'প' to "p", 'ফ' to "f", 'ব' to "b", 'ভ' to "bh",
             'ম' to "m", 'য' to "j", 'র' to "r", 'ল' to "l", 'শ' to "sh", 'ষ' to "sh",
-            'স' to "s", 'হ' to "h", 'ড়' to "r", 'ঢ়' to "rh", 'য়' to "y", 'ৎ' to "t",
+            'স' to "s", 'হ' to "h", '\u09DC' to "r", '\u09DD' to "rh", '\u09DF' to "y", 'ৎ' to "t",
             // Devanagari
             'क' to "k", 'ख' to "kh", 'ग' to "g", 'घ' to "gh",
             'च' to "ch", 'छ' to "ch", 'ज' to "j", 'झ' to "jh", 'ट' to "t", 'ठ' to "th",
             'ड' to "d", 'ढ' to "dh", 'ण' to "n", 'त' to "t", 'थ' to "th", 'द' to "d",
             'ध' to "dh", 'न' to "n", 'प' to "p", 'फ' to "f", 'ब' to "b", 'भ' to "bh",
             'म' to "m", 'य' to "y", 'र' to "r", 'ल' to "l", 'व' to "v", 'श' to "sh",
-            'ष' to "sh", 'स' to "s", 'ह' to "h", 'क़' to "k", 'ज़' to "z", 'फ़' to "f"
+            'ष' to "sh", 'स' to "s", 'ह' to "h", '\u0958' to "k", '\u095B' to "z", '\u095E' to "f"
         )
 
         fun matchContacts(rawQuery: String, contacts: List<PersonalContactEntity>): LookupResult {
